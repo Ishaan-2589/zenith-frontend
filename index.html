@@ -17,6 +17,42 @@
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   </head>
   <body>
+    <section
+      id="vault-connection"
+      class="vault-connection"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="vault-connection-heading"
+      aria-describedby="vault-connection-message"
+      aria-hidden="false"
+      aria-busy="true"
+      data-state="opening"
+    >
+      <div class="vault-connection-panel">
+        <div id="vault-connection-content" aria-live="polite" aria-atomic="true">
+          <p id="vault-connection-label" class="vault-connection-label">
+            ZENITH · THE DIGITAL ARCHIVE
+          </p>
+          <h1 id="vault-connection-heading" tabindex="-1">Opening the Vault.</h1>
+          <p id="vault-connection-message" class="vault-connection-message">
+            Preparing your curated experience. Please allow a moment while we
+            establish the connection.
+          </p>
+        </div>
+        <div class="vault-connection-indicator" aria-hidden="true">
+          <span></span>
+        </div>
+        <div id="vault-connection-actions" class="vault-connection-actions" hidden>
+          <button id="vault-reconnect" class="vault-reconnect" type="button">
+            RECONNECT TO THE VAULT
+          </button>
+          <button id="vault-continue" class="vault-continue" type="button">
+            CONTINUE EXPLORING
+          </button>
+        </div>
+      </div>
+    </section>
+
     <nav
       class="navbar"
       style="
@@ -25,14 +61,7 @@
         flex-wrap: wrap;
       "
     >
-      <div
-        style="
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          width: 100%;
-        "
-      >
+      <div class="navbar-inner">
         <div class="nav-brand" style="display: flex; align-items: center">
           <button
             class="nav-icon-btn"
@@ -41,35 +70,48 @@
           >
             &larr;
           </button>
-          <img src="./assets/logo-navbar.png" id="nav-brand-img" />
+          <img
+            src="./assets/logo-navbar.png"
+            id="nav-brand-img"
+            alt="Zenith home"
+          />
         </div>
 
-        <div class="nav-menu">
-          <button class="nav-link" id="nav-home">Home</button>
-          <button class="nav-link" id="nav-shop">Collections</button>
-          <button class="nav-link" id="nav-about">The Heritage</button>
-          <button
-            class="nav-link hidden"
-            id="nav-dashboard"
-            style="color: var(--accent-primary)"
-          >
-            Dashboard
-          </button>
+        <div class="nav-panel" id="nav-panel">
+          <div class="nav-menu">
+            <button class="nav-link" id="nav-home">Home</button>
+            <button class="nav-link" id="nav-shop">Collections</button>
+            <button class="nav-link" id="nav-about">The Heritage</button>
+            <button
+              class="nav-link hidden"
+              id="nav-dashboard"
+              style="color: var(--accent-primary)"
+            >
+              Dashboard
+            </button>
+          </div>
+
+          <div class="nav-actions">
+            <button class="nav-icon-btn" id="nav-search">Search</button>
+            <button class="nav-icon-btn" id="nav-profile">Sign In</button>
+            <button class="nav-icon-btn" id="nav-cart">
+              Cart (<span id="cart-count">0</span>)
+            </button>
+          </div>
         </div>
 
-        <div class="nav-actions">
-          <button
-            class="nav-icon-btn"
-            id="nav-search"
-            style="margin-right: 1.5rem"
-          >
-            Search
-          </button>
-          <button class="nav-icon-btn" id="nav-profile">Sign In</button>
-          <button class="nav-icon-btn" id="nav-cart">
-            Cart (<span id="cart-count">0</span>)
-          </button>
-        </div>
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-controls="nav-panel"
+          aria-expanded="false"
+        >
+          <span class="nav-toggle-line" aria-hidden="true"></span>
+          <span class="nav-toggle-line" aria-hidden="true"></span>
+          <span class="nav-toggle-line" aria-hidden="true"></span>
+        </button>
       </div>
 
       <div
@@ -102,6 +144,7 @@
             type="text"
             id="search-input"
             placeholder="Search the anthology..."
+            aria-label="Search the anthology"
             autocomplete="off"
             spellcheck="false"
             style="
@@ -131,7 +174,6 @@
           style="
             max-height: 50vh;
             overflow-y: auto;
-            overflow-x: hidden;
             width: 100%;
             box-sizing: border-box;
           "
@@ -139,7 +181,7 @@
       </div>
     </nav>
 
-    <div id="toast" class="toast hidden"></div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <main id="view-home" class="view active"></main>
     <main id="view-shop" class="view hidden"></main>

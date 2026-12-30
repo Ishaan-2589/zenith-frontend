@@ -31,11 +31,11 @@ export function renderAuth(containerId, onSuccess) {
 
                 <form id="form-login" class="space-y-8 block animate-[fadeIn_0.4s_ease-out]">
                     <div class="group relative">
-                        <label class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Identification (Email)</label>
+                        <label for="login-email" class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Identification (Email)</label>
                         <input type="email" id="login-email" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors font-sans text-lg">
                     </div>
                     <div class="group relative">
-                        <label class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Passphrase</label>
+                        <label for="login-password" class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Passphrase</label>
                         <input type="password" id="login-password" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors font-sans text-lg">
                     </div>
                     <button type="submit" id="btn-submit-login" class="w-full bg-[#B8CCB5] text-[#131313] py-4 mt-8 text-xs uppercase tracking-[0.2em] font-bold hover:brightness-110 transition-all flex justify-center items-center gap-2">
@@ -45,15 +45,15 @@ export function renderAuth(containerId, onSuccess) {
 
                 <form id="form-register" class="space-y-8 hidden animate-[fadeIn_0.4s_ease-out]">
                     <div class="group relative">
-                        <label class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Full Designation (Name)</label>
+                        <label for="reg-name" class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Full Designation (Name)</label>
                         <input type="text" id="reg-name" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors font-sans text-lg">
                     </div>
                     <div class="group relative">
-                        <label class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Identification (Email)</label>
+                        <label for="reg-email" class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Identification (Email)</label>
                         <input type="email" id="reg-email" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors font-sans text-lg">
                     </div>
                     <div class="group relative">
-                        <label class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Passphrase</label>
+                        <label for="reg-password" class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 transition-colors group-focus-within:text-[#b8ccb5]">Passphrase</label>
                         <input type="password" id="reg-password" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors font-sans text-lg">
                     </div>
                     <button type="submit" id="btn-submit-register" class="w-full bg-transparent border border-[#B8CCB5] text-[#B8CCB5] py-4 mt-8 text-xs uppercase tracking-[0.2em] font-bold hover:bg-[#B8CCB5] hover:text-[#131313] transition-all">

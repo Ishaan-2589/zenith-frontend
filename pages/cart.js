@@ -10,14 +10,14 @@ export async function renderCart(containerId, handleRemoveFromCart, goToCheckout
     
     // 1. Build the Static Shell
     container.innerHTML = `
-        <main class="pt-32 pb-24 px-6 md:px-12 max-w-[1400px] mx-auto min-h-screen">
+        <main class="pt-32 pb-24 px-4 sm:px-6 md:px-12 max-w-[1400px] mx-auto min-h-screen">
             <header class="mb-16 reveal-up">
                 <p class="font-sans text-[10px] tracking-[0.4em] uppercase text-[#B8CCB5] mb-4">Current Selection</p>
-                <h1 class="font-serif text-5xl md:text-7xl font-light tracking-tight text-[#E5E2E1]">Your Anthology</h1>
+                <h1 class="font-serif text-4xl sm:text-5xl md:text-7xl font-light tracking-tight text-[#E5E2E1]">Your Anthology</h1>
             </header>
             
-            <div id="cart-content-area" class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
-                <p class="col-span-12 text-center text-[#8D928B] italic py-20">Retrieving selections...</p>
+            <div id="cart-content-area" class="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-24 min-w-0">
+                <p class="col-span-full text-center text-[#8D928B] italic py-20">Retrieving selections...</p>
             </div>
         </main>
     `;
@@ -59,19 +59,19 @@ export async function refreshCartData(handleRemoveFromCart) {
             const imgSrc = item.imageUrl || (item.product && item.product.imageUrl) || './assets/products/placeholder.jpg';
             
             return `
-                <div class="flex flex-col sm:flex-row gap-8 py-8 border-b border-[#434842]/30 group reveal-up">
+                <div class="flex flex-col sm:flex-row gap-6 sm:gap-8 py-8 border-b border-[#434842]/30 group reveal-up">
                     
-                    <div class="w-32 h-40 bg-[#1C1B1B] overflow-hidden flex-shrink-0 cursor-pointer" onclick="window.handleViewProduct('${item.productId}')">
+                    <div class="cart-item-link w-32 h-40 bg-[#1C1B1B] overflow-hidden flex-shrink-0 cursor-pointer" role="link" tabindex="0" data-activate-on-enter aria-label="View ${item.name}" onclick="window.handleViewProduct('${item.productId}')">
                         <img src="${imgSrc}" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
                     </div>
                     
-                    <div class="flex-1 flex flex-col justify-between">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h3 class="font-serif text-xl text-[#E5E2E1] font-light cursor-pointer hover:text-[#B8CCB5] transition-colors" onclick="window.handleViewProduct('${item.productId}')">${item.name}</h3>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div class="flex justify-between items-start gap-4">
+                            <div class="min-w-0">
+                                <h3 class="cart-item-link font-serif text-xl text-[#E5E2E1] font-light cursor-pointer hover:text-[#B8CCB5] transition-colors" role="link" tabindex="0" data-activate-on-enter aria-label="View ${item.name}" onclick="window.handleViewProduct('${item.productId}')">${item.name}</h3>
                                 <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-[#8D928B] mt-2">Quantity: ${item.quantity}</p>
                             </div>
-                            <p class="font-sans text-[#E5E2E1] text-lg">₹${totalItemPrice.toLocaleString('en-IN')}</p>
+                            <p class="font-sans text-[#E5E2E1] text-lg shrink-0">₹${totalItemPrice.toLocaleString('en-IN')}</p>
                         </div>
                         
                         <div class="flex justify-start mt-6">
@@ -96,7 +96,7 @@ export async function refreshCartData(handleRemoveFromCart) {
             </div>
             
             <div class="lg:col-span-5 xl:col-span-4 reveal-up">
-                <div class="bg-[#1C1B1B] p-8 border border-[#434842]/20 sticky top-32">
+                <div class="bg-[#1C1B1B] p-6 sm:p-8 border border-[#434842]/20 static lg:sticky top-32">
                     <h2 class="font-serif text-2xl text-[#E5E2E1] mb-8 border-b border-[#434842]/30 pb-4">Acquisition Summary</h2>
                     
                     <div class="space-y-6 mb-8">

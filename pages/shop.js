@@ -8,6 +8,7 @@ export async function renderShop(
   containerId,
   handleAddToCart,
   handleViewProduct,
+  initialProducts,
 ) {
   const container = document.getElementById(containerId);
 
@@ -15,7 +16,7 @@ export async function renderShop(
     <style>
         .editorial-grid {
             display: grid;
-            grid-template-columns: repeat(12, 1fr);
+            grid-template-columns: repeat(12, minmax(0, 1fr));
             gap: 2rem;
         }
         .product-card-image {
@@ -28,15 +29,15 @@ export async function renderShop(
         }
     </style>
 
-    <main class="pt-32 pb-24 px-12 max-w-[1600px] mx-auto">
-        <header class="mb-24 flex flex-col md:flex-row md:items-end justify-between gap-8 reveal-up">
-            <div class="max-w-2xl">
+    <main class="shop-page pt-32 pb-24 px-4 sm:px-6 lg:px-12 max-w-[1600px] mx-auto min-w-0">
+        <header class="shop-header mb-12 lg:mb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8 reveal-up">
+            <div class="shop-title max-w-2xl min-w-0">
                 <p class="font-sans text-[10px] tracking-[0.4em] uppercase text-[#B8CCB5] mb-4">Essence of Form</p>
-                <h1 class="font-serif text-6xl md:text-8xl leading-tight font-light tracking-tight italic">The Shadow Collection</h1>
+                <h1 class="font-serif text-4xl sm:text-5xl md:text-8xl leading-tight font-light tracking-tight italic">The Shadow Collection</h1>
             </div>
-            <div class="flex items-center gap-12 font-sans text-[10px] tracking-[0.2em] uppercase text-[#8D928B]">
+            <div class="shop-header-controls w-full flex flex-wrap items-center justify-between gap-6 sm:gap-8 font-sans text-[10px] tracking-[0.2em] uppercase text-[#8D928B] lg:w-auto lg:justify-start lg:gap-12">
                 <div class="custom-select-wrapper">
-    <select id="shop-sort">
+    <select id="shop-sort" aria-label="Sort products">
         <option value="featured">Featured</option>
         <option value="price-low">Price: Low to High</option>
         <option value="price-high">Price: High to Low</option>
@@ -49,8 +50,8 @@ export async function renderShop(
             </div>
         </header>
 
-        <section class="editorial-grid" id="shop-product-grid">
-            <p style="color: var(--text-muted); grid-column: span 12; text-align: center;">Curating collection...</p>
+        <section class="editorial-grid min-w-0" id="shop-product-grid">
+            <p style="color: var(--text-muted); grid-column: 1 / -1; text-align: center;">Curating collection...</p>
         </section>
 
         <div class="mt-24 flex flex-col items-center reveal-up">
@@ -66,13 +67,19 @@ export async function renderShop(
   });
 
   try {
-    currentProducts = await fetchProductsAPI();
+    currentProducts = initialProducts === undefined
+      ? await fetchProductsAPI()
+      : await initialProducts;
+    if (!Array.isArray(currentProducts)) {
+      throw new Error("The archive returned an unexpected response.");
+    }
     document.getElementById("product-count").innerText =
       `${currentProducts.length} Results`;
     renderProductGrid(handleAddToCart, handleViewProduct);
   } catch (error) {
+    document.getElementById("product-count").innerText = "Unavailable";
     document.getElementById("shop-product-grid").innerHTML =
-      `<p style="color: #ff4444; grid-column: span 12;">Failed to load the collection.</p>`;
+      `<p style="color: #ff4444; grid-column: 1 / -1;">Failed to load the collection.</p>`;
   }
 }
 
@@ -104,6 +111,7 @@ function renderProductGrid(handleAddToCart, handleViewProduct) {
 
       return `
     <div class="product-card reveal-up ${gridClass}" 
+         role="link" tabindex="0" data-activate-on-enter aria-label="View ${product.name}"
          style="background: var(--card-bg); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; cursor: pointer;"
          onclick="window.handleViewProduct('${product.id}')">
         

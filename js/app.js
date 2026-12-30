@@ -16,6 +16,7 @@ import {
   addToCartAPI,
   placeOrderAPI,
   getCartAPI,
+  fetchProductsAPI,
 } from "./api.js";
 import { renderLegalPages } from "../pages/legal.js";
 
@@ -49,11 +50,19 @@ const navBtns = {
 };
 
 const historyStack = [];
+let toastTimeoutId;
+let activeVaultRequest = null;
+let vaultReconnectInProgress = false;
+
+const VAULT_REQUEST_TIMEOUT_MS = 20000;
+const VAULT_SLOW_CONNECTION_MS = 8000;
 
 // --- Global Utilities ---
 export function showToast(message, isError = false) {
   const toastEl = document.getElementById("toast");
   toastEl.textContent = message;
+  toastEl.setAttribute("role", isError ? "alert" : "status");
+  toastEl.setAttribute("aria-live", isError ? "assertive" : "polite");
 
   if (isError) {
     toastEl.style.borderColor = "rgba(255, 68, 68, 0.3)";
@@ -64,7 +73,8 @@ export function showToast(message, isError = false) {
   }
 
   toastEl.classList.remove("hidden");
-  setTimeout(() => toastEl.classList.add("hidden"), 3500);
+  clearTimeout(toastTimeoutId);
+  toastTimeoutId = setTimeout(() => toastEl.classList.add("hidden"), 3500);
 }
 
 export function switchView(viewName, isGoingBack = false) {
@@ -253,13 +263,223 @@ export function initScrollObserver() {
   document.querySelectorAll(".reveal-up").forEach((el) => observer.observe(el));
 }
 
+function initializeMobileNavigation() {
+  const navbar = document.querySelector(".navbar");
+  const toggle = document.getElementById("nav-toggle");
+  if (!navbar || !toggle) return;
+
+  const setMenuOpen = (isOpen, restoreFocus = false) => {
+    navbar.classList.toggle("nav-open", isOpen);
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    toggle.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation menu" : "Open navigation menu",
+    );
+
+    if (restoreFocus) toggle.focus({ preventScroll: true });
+  };
+
+  toggle.addEventListener("click", () => {
+    setMenuOpen(toggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  navbar.addEventListener("click", (event) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest(
+        ".nav-panel .nav-link, .nav-actions .nav-icon-btn, #nav-brand-img, #nav-back",
+      )
+    ) {
+      setMenuOpen(false, true);
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (
+      toggle.getAttribute("aria-expanded") === "true" &&
+      !navbar.contains(event.target)
+    ) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      toggle.getAttribute("aria-expanded") === "true"
+    ) {
+      setMenuOpen(false, true);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 900) setMenuOpen(false);
+  });
+}
+
+function setVaultConnectionState(state) {
+  const overlay = document.getElementById("vault-connection");
+  if (!overlay) return;
+
+  const label = document.getElementById("vault-connection-label");
+  const heading = document.getElementById("vault-connection-heading");
+  const message = document.getElementById("vault-connection-message");
+  const actions = document.getElementById("vault-connection-actions");
+
+  const copy = {
+    opening: [
+      "ZENITH · THE DIGITAL ARCHIVE",
+      "Opening the Vault.",
+      "Preparing your curated experience. Please allow a moment while we establish the connection.",
+    ],
+    slow: [
+      "ZENITH · THE DIGITAL ARCHIVE",
+      "A Moment of Patience.",
+      "The Vault is taking a little longer to open. We are still attempting to establish the connection.",
+    ],
+    error: [
+      "ZENITH · CONNECTION STATUS",
+      "The Vault Is Temporarily Out of Reach.",
+      "Our archive is momentarily unavailable. Your place in the Anthology remains untouched. Please try reconnecting.",
+    ],
+  }[state];
+
+  overlay.hidden = false;
+  overlay.setAttribute("aria-hidden", "false");
+  overlay.setAttribute("aria-busy", String(state !== "error"));
+  overlay.dataset.state = state;
+  label.textContent = copy[0];
+  heading.textContent = copy[1];
+  message.textContent = copy[2];
+  actions.hidden = state !== "error";
+
+  if (state === "opening") {
+    heading.focus({ preventScroll: true });
+  } else if (state === "error") {
+    const reconnect = document.getElementById("vault-reconnect");
+    reconnect.disabled = false;
+    reconnect.focus({ preventScroll: true });
+  }
+}
+
+function dismissVaultConnection() {
+  const overlay = document.getElementById("vault-connection");
+  if (!overlay || overlay.hidden) return;
+
+  overlay.hidden = true;
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.setAttribute("aria-busy", "false");
+  const activeView = document.querySelector(".view.active");
+  if (activeView) {
+    activeView.tabIndex = -1;
+    activeView.focus({ preventScroll: true });
+  }
+}
+
+function requestVaultProducts() {
+  if (activeVaultRequest) return activeVaultRequest;
+
+  setVaultConnectionState("opening");
+  const controller = new AbortController();
+  let timedOut = false;
+  const slowTimer = setTimeout(() => {
+    const overlay = document.getElementById("vault-connection");
+    if (overlay && !overlay.hidden && overlay.dataset.state === "opening") {
+      setVaultConnectionState("slow");
+    }
+  }, VAULT_SLOW_CONNECTION_MS);
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, VAULT_REQUEST_TIMEOUT_MS);
+
+  const request = fetchProductsAPI({ signal: controller.signal })
+    .then((products) => {
+      if (!Array.isArray(products)) {
+        throw new Error("The archive returned an unexpected response.");
+      }
+      return { products, error: null };
+    })
+    .catch((error) => ({
+      products: null,
+      error: timedOut ? new Error("The Vault connection timed out.") : error,
+    }))
+    .finally(() => {
+      clearTimeout(slowTimer);
+      clearTimeout(timeout);
+      if (activeVaultRequest === request) activeVaultRequest = null;
+    });
+
+  activeVaultRequest = request;
+  return request;
+}
+
+function initializeVaultRecovery() {
+  const overlay = document.getElementById("vault-connection");
+  const reconnect = document.getElementById("vault-reconnect");
+  const continueButton = document.getElementById("vault-continue");
+  if (!overlay || !reconnect || !continueButton) return;
+
+  reconnect.addEventListener("click", async () => {
+    if (vaultReconnectInProgress) return;
+    vaultReconnectInProgress = true;
+    reconnect.disabled = true;
+    try {
+      const result = await requestVaultProducts();
+      if (result.error) {
+        setVaultConnectionState("error");
+        return;
+      }
+
+      const products = Promise.resolve(result.products);
+      await Promise.all([
+        renderHome("view-home", handleAddToCart, products),
+        renderShop("view-shop", handleAddToCart, handleViewProduct, products),
+      ]);
+      dismissVaultConnection();
+    } finally {
+      vaultReconnectInProgress = false;
+    }
+  });
+
+  continueButton.addEventListener("click", dismissVaultConnection);
+  overlay.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && overlay.dataset.state === "error") {
+      event.preventDefault();
+      dismissVaultConnection();
+      return;
+    }
+
+    if (event.key !== "Tab") return;
+    const focusable = overlay.dataset.state === "error"
+      ? [reconnect, continueButton]
+      : [document.getElementById("vault-connection-heading")];
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 // ==========================================
 // INITIALIZATION & EVENT LISTENERS
 // ==========================================
 document.addEventListener("DOMContentLoaded", async () => {
+  initializeVaultRecovery();
+  const initialVaultRequest = requestVaultProducts();
+  const initialProducts = initialVaultRequest.then(({ products }) => products);
+
   // Initialize all pages
-  await renderHome("view-home", handleAddToCart);
-  await renderShop("view-shop", handleAddToCart, handleViewProduct);
+  await Promise.all([
+    renderHome("view-home", handleAddToCart, initialProducts),
+    renderShop("view-shop", handleAddToCart, handleViewProduct, initialProducts),
+  ]);
   await renderCart("view-cart", handleRemoveFromCart, goToCheckout);
   await renderCheckout("view-checkout", handleRemoveFromCart);
   renderAuth("view-auth", handleAuthSuccess);
@@ -274,6 +494,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Init new Seller Dashboard if it exists
   initSearch(handleViewProduct);
+  initializeMobileNavigation();
+
+  const initialVaultResult = await initialVaultRequest;
+  if (initialVaultResult.error) {
+    setVaultConnectionState("error");
+  } else {
+    dismissVaultConnection();
+  }
 
   window.addEventListener("go-to-shop", () => switchView("shop"));
 
@@ -339,6 +567,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // Global Listeners
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || !(event.target instanceof Element)) return;
+
+  const keyboardLink = event.target.closest("[data-activate-on-enter]");
+  if (keyboardLink) {
+    event.preventDefault();
+    keyboardLink.click();
+  }
+});
+
 window.addEventListener("auth-expired", () => {
   updateNavUI();
   document.getElementById("cart-count").innerText = "0";

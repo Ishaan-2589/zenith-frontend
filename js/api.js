@@ -71,8 +71,8 @@ export async function registerAPI(userData) {
 // PRODUCT APIs
 // ==========================
 
-export async function fetchProductsAPI() {
-  const res = await fetch(`${API_BASE_URL}/products`);
+export async function fetchProductsAPI({ signal } = {}) {
+  const res = await fetch(`${API_BASE_URL}/products`, { signal });
   if (!res.ok) throw new Error("Failed to fetch products");
   return res.json();
 }

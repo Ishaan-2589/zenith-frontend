@@ -91,7 +91,7 @@ export function initSearch(handleViewProduct) {
                 const cat = product.category || 'Archival Object';
 
                 return `
-                <div class="search-item group" data-id="${product.id}" style="cursor: pointer; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(67, 72, 66, 0.3);">
+                <div class="search-item group" role="link" tabindex="0" data-activate-on-enter data-id="${product.id}" aria-label="View ${product.name || 'Unnamed Object'}" style="cursor: pointer; display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(67, 72, 66, 0.3);">
                     
                     <div style="width: 55px; height: 70px; background: #1C1B1B; flex-shrink: 0; overflow: hidden;">
                         <img src="${imgSrc}" 
@@ -101,7 +101,7 @@ export function initSearch(handleViewProduct) {
                              onmouseout="this.style.filter='grayscale(100%)'">
                     </div>
                     
-                    <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <div style="display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; overflow-wrap: anywhere;">
                         <p style="font-size: 8px; text-transform: uppercase; letter-spacing: 0.2em; color: #8D928B; margin-bottom: 4px;">${cat}</p>
                         <h4 style="font-family: 'Noto Serif', serif; font-size: 1rem; color: #E5E2E1; margin: 0 0 4px 0;">${product.name || 'Unnamed Object'}</h4>
                         <span style="color: #b8ccb5; font-size: 0.85rem;">₹${price.toLocaleString('en-IN')}</span>
