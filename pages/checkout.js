@@ -19,37 +19,37 @@ export async function renderCheckout(containerId, handleRemoveFromCart) {
                 <p style="color: var(--text-muted); margin-top: 1rem;">Provide your details to complete the acquisition.</p>
             </div>
             
-            <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 5rem; align-items: start;">
+            <div class="checkout-layout" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 5rem; align-items: start;">
                 
                 <form id="checkout-form" class="reveal-up" style="display: flex; flex-direction: column; gap: 3rem;">
                     
                     <div>
                         <h3 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 1.5rem;">Shipping Information</h3>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
-                            <input type="text" placeholder="First Name" required class="checkout-input">
-                            <input type="text" placeholder="Last Name" required class="checkout-input">
+                        <div class="checkout-name-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                            <input type="text" placeholder="First Name" aria-label="First name" autocomplete="given-name" required class="checkout-input">
+                            <input type="text" placeholder="Last Name" aria-label="Last name" autocomplete="family-name" required class="checkout-input">
                         </div>
-                        <input type="text" placeholder="Street Address" required class="checkout-input" style="margin-bottom: 1.5rem;">
-                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.5rem;">
-                            <input type="text" placeholder="City" required class="checkout-input">
-                            <input type="text" placeholder="State" required class="checkout-input">
-                            <input type="text" placeholder="Zip" required class="checkout-input">
+                        <input type="text" placeholder="Street Address" aria-label="Street address" autocomplete="address-line1" required class="checkout-input" style="margin-bottom: 1.5rem;">
+                        <div class="checkout-location-grid" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.5rem;">
+                            <input type="text" placeholder="City" aria-label="City" autocomplete="address-level2" required class="checkout-input">
+                            <input type="text" placeholder="State" aria-label="State or region" autocomplete="address-level1" required class="checkout-input">
+                            <input type="text" placeholder="Zip" aria-label="Postal code" autocomplete="postal-code" required class="checkout-input">
                         </div>
                     </div>
 
                     <div>
                         <h3 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 1.5rem;">Payment Method</h3>
                         
-                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
-                            <div class="payment-tab active" data-method="card" style="border: 1px solid var(--accent-primary); color: var(--text-primary); text-align: center; padding: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; transition: all 0.3s;">
+                        <div class="checkout-payment-grid" role="group" aria-label="Payment methods" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                            <button type="button" class="payment-tab active" data-method="card" aria-controls="payment-card" aria-pressed="true" style="border: 1px solid var(--accent-primary); color: var(--text-primary); text-align: center; padding: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; transition: all 0.3s;">
                                 Credit Card
-                            </div>
-                            <div class="payment-tab" data-method="upi" style="border: 1px solid var(--border-subtle); color: var(--text-muted); text-align: center; padding: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; transition: all 0.3s;">
+                            </button>
+                            <button type="button" class="payment-tab" data-method="upi" aria-controls="payment-upi" aria-pressed="false" style="border: 1px solid var(--border-subtle); color: var(--text-muted); text-align: center; padding: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; transition: all 0.3s;">
                                 UPI
-                            </div>
-                            <div class="payment-tab" data-method="cod" style="border: 1px solid var(--border-subtle); color: var(--text-muted); text-align: center; padding: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; transition: all 0.3s;">
+                            </button>
+                            <button type="button" class="payment-tab" data-method="cod" aria-controls="payment-cod" aria-pressed="false" style="border: 1px solid var(--border-subtle); color: var(--text-muted); text-align: center; padding: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; transition: all 0.3s;">
                                 Cash on Delivery
-                            </div>
+                            </button>
                         </div>
 
                         <div id="payment-card" class="payment-details" style="display: block;">
@@ -77,7 +77,7 @@ export async function renderCheckout(containerId, handleRemoveFromCart) {
                     <button type="submit" class="btn-primary" id="btn-submit-order" style="margin-top: 1rem;">Confirm Acquisition</button>
                 </form>
 
-                <div class="reveal-up" style="background: var(--card-bg); padding: 3rem; border: 1px solid var(--border-subtle); position: sticky; top: 120px;">
+                <div class="checkout-summary-card reveal-up" style="background: var(--card-bg); padding: 3rem; border: 1px solid var(--border-subtle); position: sticky; top: 120px;">
                     <h3 style="font-family: var(--font-serif); font-size: 1.5rem; margin-bottom: 2rem;">Order Summary</h3>
                     <div id="checkout-items" style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem;">
                         <p style="color: var(--text-muted);">Loading items...</p>
@@ -126,12 +126,14 @@ export async function renderCheckout(containerId, handleRemoveFromCart) {
         t.classList.remove("active");
         t.style.borderColor = "var(--border-subtle)";
         t.style.color = "var(--text-muted)";
+        t.setAttribute("aria-pressed", "false");
       });
 
       // Set clicked tab to active styling
       tab.classList.add("active");
       tab.style.borderColor = "var(--accent-primary)";
       tab.style.color = "var(--text-primary)";
+      tab.setAttribute("aria-pressed", "true");
 
       // Hide all detail sections
       detailSections.forEach((section) => (section.style.display = "none"));

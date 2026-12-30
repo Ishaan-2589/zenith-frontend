@@ -29,7 +29,7 @@ export async function renderProductDetail(containerId, productId, handleAddToCar
                     
                     <span style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px;">01 / Object</span>
                     
-                    <h1 style="font-family: var(--font-serif); font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 400; margin: 1rem 0 2rem 0; line-height: 1.1; color: var(--text-primary);">
+                    <h1 class="product-detail-title" style="font-family: var(--font-serif); font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 400; margin: 1rem 0 2rem 0; line-height: 1.1; color: var(--text-primary);">
                         ${product.name}
                     </h1>
                     
@@ -41,7 +41,7 @@ export async function renderProductDetail(containerId, productId, handleAddToCar
                         Designed with absolute restraint. Every angle serves a distinct purpose, eliminating the unnecessary to elevate the essential.
                     </p>
 
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 2rem; border-top: 1px solid var(--border-subtle);">
+                    <div class="product-purchase" style="display: flex; align-items: center; justify-content: space-between; padding-top: 2rem; border-top: 1px solid var(--border-subtle);">
                         <span style="font-size: 1.5rem; font-weight: 300; color: var(--text-primary);">₹${product.price.toFixed(2)}</span>
                         <button class="btn-primary" id="btn-add-detail" data-id="${product.id}">Add to Anthology</button>
                     </div>
@@ -117,7 +117,7 @@ export async function renderProductDetail(containerId, productId, handleAddToCar
         
         <div id="similar-slider" class="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8" style="scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth;">
             ${similarProducts.map(p => `
-                <div class="min-w-[280px] md:min-w-[320px] snap-start group cursor-pointer" onclick="window.handleViewProduct('${p.id}')">
+                <div class="min-w-[280px] md:min-w-[320px] snap-start group cursor-pointer" role="link" tabindex="0" data-activate-on-enter aria-label="View ${p.name}" onclick="window.handleViewProduct('${p.id}')">
                     <div class="aspect-[3/4] bg-[#1C1B1B] overflow-hidden mb-4 border border-[#434842]/20">
                         <img src="${p.imageUrl || './assets/products/placeholder.jpg'}" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105">
                     </div>

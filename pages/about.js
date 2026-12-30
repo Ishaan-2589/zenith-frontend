@@ -4,7 +4,7 @@ export function renderAbout(containerId) {
     const container = document.getElementById(containerId);
 
     container.innerHTML = `
-        <section style="padding: 10rem 5% 5rem 5%; min-height: 100vh; max-width: 1200px; margin: 0 auto;">
+        <section class="about-page" style="padding: 10rem 5% 5rem 5%; min-height: 100vh; max-width: 1200px; margin: 0 auto;">
             <div class="reveal-up" style="margin-bottom: 6rem; text-align: center;">
                 <span style="color: var(--accent-primary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 4px; display: block; margin-bottom: 1.5rem;">The Zenith Ethos</span>
                 <h1 style="font-family: var(--font-serif); font-size: clamp(3rem, 8vw, 6rem); line-height: 1; font-weight: 400; color: var(--text-primary);">
@@ -12,8 +12,8 @@ export function renderAbout(containerId) {
                 </h1>
             </div>
 
-            <div class="reveal-up" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 6rem; align-items: center; margin-bottom: 10rem;">
-                <div style="height: 600px; background: var(--card-bg); overflow: hidden;">
+            <div class="about-story reveal-up" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 6rem; align-items: center; margin-bottom: 10rem;">
+                <div class="about-visual" style="height: 600px; background: var(--card-bg); overflow: hidden;">
                     <img src="./assets/hero-editorial.png" alt="Editorial Visual" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.1);">
                 </div>
                 <div style="max-width: 450px;">

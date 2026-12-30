@@ -13,6 +13,7 @@ import { showToast } from "../js/app.js";
 export async function setupSellerDashboard() {
   const container = document.getElementById("view-seller-dashboard");
   if (!localStorage.getItem("token")) return;
+  document.getElementById("modal-product")?.remove();
 
   let stats = {};
   let products = [];
@@ -60,9 +61,9 @@ export async function setupSellerDashboard() {
         }
     </style>
 
-    <div class="bg-[#0e0e0e] selection:bg-[#b8ccb5] selection:text-[#243424] text-[#e5e2e1] min-h-screen flex">
+    <div class="seller-dashboard-shell bg-[#0e0e0e] selection:bg-[#b8ccb5] selection:text-[#243424] text-[#e5e2e1] min-h-screen flex">
         
-        <aside class="flex flex-col fixed left-0 top-0 h-full py-8 bg-[#131313] w-64 border-r border-[#434842]/30 z-50">
+        <aside class="seller-sidebar flex flex-col fixed left-0 top-0 h-full py-8 bg-[#131313] w-64 border-r border-[#434842]/30 z-50">
             <div class="px-8 mb-12">
                 <h1 class="text-2xl font-serif text-[#B8CCB5] tracking-widest uppercase">Zenith</h1>
                 <div class="mt-2 flex items-center gap-3">
@@ -76,19 +77,19 @@ export async function setupSellerDashboard() {
                 </div>
             </div>
             
-            <nav class="flex-1 flex flex-col gap-1" id="admin-sidebar-nav">
-                <a data-target="overview" class="admin-nav-link flex items-center gap-4 px-8 py-4 text-[#B8CCB5] font-bold border-l-2 border-[#B8CCB5] bg-[#201f1f] transition-all cursor-pointer">
+            <nav class="flex-1 flex flex-col gap-1" id="admin-sidebar-nav" aria-label="Seller dashboard sections">
+                <button type="button" id="admin-tab-overview" data-target="overview" aria-controls="tab-overview" aria-pressed="true" class="admin-nav-link flex items-center gap-4 px-8 py-4 text-[#B8CCB5] font-bold border-l-2 border-[#B8CCB5] bg-[#201f1f] transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-xl">dashboard</span>
                     <span class="font-serif font-medium tracking-tight">Overview</span>
-                </a>
-                <a data-target="orders" class="admin-nav-link flex items-center gap-4 px-8 py-4 text-[#8D928B] hover:text-[#E5E2E1] hover:bg-[#3A3939] border-l-2 border-transparent transition-all cursor-pointer">
+                </button>
+                <button type="button" id="admin-tab-orders" data-target="orders" aria-controls="tab-orders" aria-pressed="false" class="admin-nav-link flex items-center gap-4 px-8 py-4 text-[#8D928B] hover:text-[#E5E2E1] hover:bg-[#3A3939] border-l-2 border-transparent transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-xl">local_shipping</span>
                     <span class="font-serif font-medium tracking-tight">Orders</span>
-                </a>
-                <a data-target="inventory" class="admin-nav-link flex items-center gap-4 px-8 py-4 text-[#8D928B] hover:text-[#E5E2E1] hover:bg-[#3A3939] border-l-2 border-transparent transition-all cursor-pointer">
+                </button>
+                <button type="button" id="admin-tab-inventory" data-target="inventory" aria-controls="tab-inventory" aria-pressed="false" class="admin-nav-link flex items-center gap-4 px-8 py-4 text-[#8D928B] hover:text-[#E5E2E1] hover:bg-[#3A3939] border-l-2 border-transparent transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-xl">inventory_2</span>
                     <span class="font-serif font-medium tracking-tight">Inventory</span>
-                </a>
+                </button>
             </nav>
             <div class="px-8 mt-auto pt-8">
                 <button id="btn-admin-logout" class="w-full flex items-center gap-4 py-3 text-[#8D928B] hover:text-[#ffb4ab] transition-colors">
@@ -98,16 +99,16 @@ export async function setupSellerDashboard() {
             </div>
         </aside>
 
-        <main class="ml-64 flex-1 min-h-screen relative flex flex-col">
+        <main class="seller-dashboard-main ml-64 flex-1 min-h-screen relative flex flex-col">
             
-            <header class="flex justify-between items-center px-12 py-6 w-full sticky top-0 z-40 bg-[#131313]/80 backdrop-blur-xl border-b border-[#434842]/30">
+            <header class="seller-dashboard-header flex justify-between items-center px-12 py-6 w-full sticky top-0 z-40 bg-[#131313]/80 backdrop-blur-xl border-b border-[#434842]/30">
                 <h2 id="admin-header-title" class="text-3xl font-serif text-[#B8CCB5] tracking-tighter">Overview</h2>
             </header>
 
-            <div class="p-12 max-w-[1600px] w-full mx-auto">
+            <div class="seller-dashboard-content p-12 max-w-[1600px] w-full mx-auto">
                 
                 <section id="tab-overview" class="admin-tab-content block space-y-8">
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="seller-metric-grid grid grid-cols-1 md:grid-cols-4 gap-6">
                         <div class="bg-[#1c1b1b] p-6 border border-[#434842]/30 rounded-sm">
                             <p class="text-[10px] uppercase tracking-widest text-[#8d928b] mb-2">Total Revenue</p>
                             <h3 class="text-3xl font-serif text-[#B8CCB5]">₹${stats.totalRevenue ? stats.totalRevenue.toFixed(2) : "0.00"}</h3>
@@ -161,7 +162,7 @@ export async function setupSellerDashboard() {
                     </div>
                     
                     <div class="bg-[#1c1b1b] border border-[#434842]/30 rounded-sm">
-                        <div class="grid grid-cols-6 px-8 py-4 border-b border-[#434842]/30 bg-[#201f1f] gap-4">
+                        <div class="seller-orders-heading grid grid-cols-6 px-8 py-4 border-b border-[#434842]/30 bg-[#201f1f] gap-4">
                             <p class="text-[10px] text-[#8d928b] uppercase tracking-widest">Order ID</p>
                             <p class="text-[10px] text-[#8d928b] uppercase tracking-widest">Date</p>
                             <p class="text-[10px] text-[#8d928b] uppercase tracking-widest">Customer</p>
@@ -190,18 +191,18 @@ export async function setupSellerDashboard() {
                                 }
                                 
                                 return `
-                                <div class="grid grid-cols-6 px-8 py-5 items-center hover:bg-[#201f1f] transition-colors gap-4">
-                                    <p class="text-sm font-mono text-[#8d928b]">#${displayId}</p>
-                                    <p class="text-xs text-[#e5e2e1]">${displayDate}</p>
-                                    <p class="text-xs text-[#8d928b] truncate pr-4">${customerName}</p>
+                                <div class="seller-orders-row grid grid-cols-6 px-8 py-5 items-center hover:bg-[#201f1f] transition-colors gap-4">
+                                    <p data-label="Order ID" class="text-sm font-mono text-[#8d928b]">#${displayId}</p>
+                                    <p data-label="Date" class="text-xs text-[#e5e2e1]">${displayDate}</p>
+                                    <p data-label="Customer" class="text-xs text-[#8d928b] truncate pr-4">${customerName}</p>
                                     
-                                    <div class="text-[10px] text-[#e5e2e1] leading-relaxed max-h-16 overflow-y-auto no-scrollbar">
+                                    <div data-label="Acquisitions" class="text-[10px] text-[#e5e2e1] leading-relaxed max-h-16 overflow-y-auto no-scrollbar">
                                         ${itemsHTML}
                                     </div>
                                     
-                                    <p class="text-sm text-[#b8ccb5]">₹${order.totalAmount ? order.totalAmount.toFixed(2) : "0.00"}</p>
-                                    <div class="flex justify-end">
-                                        <select class="order-status-select bg-[#131313] border ${order.status === 'Delivered' ? 'border-[#B8CCB5]/50 text-[#B8CCB5]' : 'border-[#434842]/50 text-[#e5e2e1]'} text-[10px] uppercase tracking-widest p-2 outline-none" data-id="${order.id}">
+                                    <p data-label="Amount" class="text-sm text-[#b8ccb5]">₹${order.totalAmount ? order.totalAmount.toFixed(2) : "0.00"}</p>
+                                    <div data-label="Status" class="flex justify-end">
+                                        <select class="order-status-select bg-[#131313] border ${order.status === 'Delivered' ? 'border-[#B8CCB5]/50 text-[#B8CCB5]' : 'border-[#434842]/50 text-[#e5e2e1]'} text-[10px] uppercase tracking-widest p-2 outline-none" data-id="${order.id}" aria-label="Update status for order ${displayId}">
                                             <option value="Processing" ${order.status === 'Processing' ? 'selected' : ''}>Processing</option>
                                             <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
                                             <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
@@ -245,8 +246,8 @@ export async function setupSellerDashboard() {
                                     "./assets/products/placeholder.jpg";
 
                                   return `
-                            <div class="flex items-center gap-6 p-4 bg-[#1c1b1b] border border-[#434842]/30 group hover:border-[#b8ccb5]/50 transition-all relative">
-                                <div class="w-24 h-32 bg-[#0e0e0e] flex-shrink-0 overflow-hidden border border-[#434842]/20">
+                            <div class="seller-inventory-card flex items-center gap-6 p-4 bg-[#1c1b1b] border border-[#434842]/30 group hover:border-[#b8ccb5]/50 transition-all relative">
+                                <div class="seller-inventory-image w-24 h-32 bg-[#0e0e0e] flex-shrink-0 overflow-hidden border border-[#434842]/20">
                                     <img alt="${product.name || "Unknown Object"}" 
                                          class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" 
                                          src="${imgSrc}"
@@ -269,11 +270,11 @@ export async function setupSellerDashboard() {
                                     </div>
                                 </div>
                                 
-                                <div class="flex flex-col gap-1 border-l border-[#434842]/30 pl-4 ml-2">
-                                    <button class="btn-edit-prod p-2 text-[#8d928b] hover:text-[#b8ccb5] transition-colors" data-id="${product.id}" title="Edit Item">
+                                <div class="seller-inventory-actions flex flex-col gap-1 border-l border-[#434842]/30 pl-4 ml-2">
+                                    <button type="button" class="btn-edit-prod p-2 text-[#8d928b] hover:text-[#b8ccb5] transition-colors" data-id="${product.id}" aria-label="Edit ${product.name || "Unnamed Object"}">
                                         <span class="material-symbols-outlined text-xl">edit</span>
                                     </button>
-                                    <button class="btn-delete-prod p-2 text-[#8d928b] hover:text-[#ffb4ab] transition-colors" data-id="${product.id}" title="Delete Item">
+                                    <button type="button" class="btn-delete-prod p-2 text-[#8d928b] hover:text-[#ffb4ab] transition-colors" data-id="${product.id}" aria-label="Delete ${product.name || "Unnamed Object"}">
                                         <span class="material-symbols-outlined text-xl">delete</span>
                                     </button>
                                 </div>
@@ -287,22 +288,22 @@ export async function setupSellerDashboard() {
                 
             </div>
         </main>
-        <div id="modal-product" class="hidden fixed inset-0 bg-[#0a0a0a]/90 backdrop-blur-md z-50 flex items-center justify-center">
-            <div class="bg-[#131313] p-8 max-w-md w-full border border-[#434842] relative">
+        <div id="modal-product" class="seller-product-modal hidden fixed inset-0 bg-[#0a0a0a]/90 backdrop-blur-md flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+            <div class="seller-product-modal-content bg-[#131313] p-8 max-w-md w-full border border-[#434842] relative">
                 <div class="flex justify-between items-center mb-6">
                     <h3 id="modal-title" class="text-xl font-serif text-[#B8CCB5]">New Acquisition</h3>
-                    <button id="btn-close-modal" class="text-[#8d928b] hover:text-[#ffb4ab] text-2xl leading-none">&times;</button>
+                    <button type="button" id="btn-close-modal" class="text-[#8d928b] hover:text-[#ffb4ab] text-2xl leading-none" aria-label="Close product form">&times;</button>
                 </div>
                 <form id="form-product" class="space-y-6">
                     <input type="hidden" id="edit-prod-id" value="">
-                    <input type="text" id="prod-name" placeholder="Product Name" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors">
-                    <input type="text" id="prod-desc" placeholder="Description" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors">
-                    <div class="grid grid-cols-2 gap-4">
-                        <input type="number" id="prod-price" placeholder="Price (₹)" step="0.01" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors">
-                        <input type="number" id="prod-stock" placeholder="Stock Level" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors">
+                    <input type="text" id="prod-name" placeholder="Product Name" aria-label="Product name" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors">
+                    <input type="text" id="prod-desc" placeholder="Description" aria-label="Description" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <input type="number" id="prod-price" placeholder="Price (₹)" aria-label="Price" step="0.01" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors">
+                        <input type="number" id="prod-stock" placeholder="Stock Level" aria-label="Stock level" required class="w-full bg-transparent border-b border-[#434842] text-[#e5e2e1] py-2 focus:border-[#B8CCB5] outline-none transition-colors">
                     </div>
                     <div>
-                        <label class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 mt-2">Product Image File</label>
+                        <label for="prod-image" class="text-[10px] text-[#8d928b] uppercase tracking-widest block mb-2 mt-2">Product Image File</label>
                         <input type="file" id="prod-image" accept="image/*" class="w-full text-sm text-[#8d928b] file:mr-4 file:py-2 file:px-4 file:bg-[#201F1F] file:text-[#B8CCB5] file:border-0 file:cursor-pointer transition-all hover:file:brightness-110">
                     </div>
                     <button type="submit" id="btn-submit-product" class="w-full bg-[#B8CCB5] text-[#131313] py-3 uppercase tracking-widest font-bold mt-6 hover:brightness-110 transition-all">
@@ -312,6 +313,8 @@ export async function setupSellerDashboard() {
             </div>
         </div>
   `;
+
+  document.body.append(container.querySelector("#modal-product"));
 
   setTimeout(() => {
     const ctx = document.getElementById("revenueChart");
@@ -374,12 +377,14 @@ export async function setupSellerDashboard() {
           "border-[#B8CCB5]",
         );
         nav.classList.add("text-[#8D928B]", "border-transparent");
+        nav.setAttribute("aria-pressed", "false");
       });
 
       document.getElementById(`tab-${targetId}`).classList.remove("hidden");
       document.getElementById(`tab-${targetId}`).classList.add("block");
       link.classList.remove("text-[#8D928B]", "border-transparent");
       link.classList.add("bg-[#201f1f]", "text-[#B8CCB5]", "border-[#B8CCB5]");
+      link.setAttribute("aria-pressed", "true");
       headerTitle.innerText = link.querySelector("span:nth-child(2)").innerText;
     });
   });
@@ -391,6 +396,59 @@ export async function setupSellerDashboard() {
 
   const modal = document.getElementById("modal-product");
   const form = document.getElementById("form-product");
+  let modalTrigger = null;
+
+  const openModal = (trigger) => {
+    modalTrigger = trigger instanceof HTMLElement ? trigger : null;
+    modal.classList.remove("hidden");
+    modal.setAttribute("aria-hidden", "false");
+    modal
+      .querySelector('input:not([type="hidden"]):not([disabled])')
+      ?.focus();
+  };
+
+  const closeModal = () => {
+    const wasOpen = !modal.classList.contains("hidden");
+    modal.classList.add("hidden");
+    modal.setAttribute("aria-hidden", "true");
+
+    if (wasOpen && modalTrigger?.isConnected) modalTrigger.focus();
+    modalTrigger = null;
+  };
+
+  modal.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeModal();
+      return;
+    }
+
+    if (event.key !== "Tab") return;
+
+    const focusable = Array.from(
+      modal.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (!first || !last) return;
+    if (!modal.contains(document.activeElement)) {
+      event.preventDefault();
+      first.focus();
+    } else if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
 
   document
     .getElementById("btn-open-add-modal")
@@ -401,12 +459,12 @@ export async function setupSellerDashboard() {
       document.getElementById("btn-submit-product").innerText =
         "Upload to Database";
       document.getElementById("prod-image").required = true;
-      modal.classList.remove("hidden");
+      openModal(document.getElementById("btn-open-add-modal"));
     });
 
   document
     .getElementById("btn-close-modal")
-    .addEventListener("click", () => modal.classList.add("hidden"));
+    .addEventListener("click", closeModal);
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -434,7 +492,7 @@ export async function setupSellerDashboard() {
         showToast("Product successfully added!");
       }
 
-      modal.classList.add("hidden");
+      closeModal();
       await setupSellerDashboard(); // Refresh Data
     } catch (error) {
       showToast("Transaction failed.", true);
@@ -481,7 +539,7 @@ export async function setupSellerDashboard() {
             "Save Changes";
           document.getElementById("prod-image").required = false;
 
-          modal.classList.remove("hidden");
+          openModal(btnEdit);
         }
       }
     });

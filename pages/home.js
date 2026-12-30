@@ -1,7 +1,11 @@
 import { fetchProductsAPI } from '../js/api.js';
 import { initScrollObserver } from '../js/app.js';
 
-export async function renderHome(containerId, handleAddToCart) {
+export async function renderHome(
+    containerId,
+    handleAddToCart,
+    initialProducts,
+) {
     const container = document.getElementById(containerId);
 
     // 1. Initial Hero Layout
@@ -28,7 +32,12 @@ export async function renderHome(containerId, handleAddToCart) {
 
     // 2. Fetch and Render Live "Featured" Items
     try {
-        const products = await fetchProductsAPI();
+        const products = initialProducts === undefined
+            ? await fetchProductsAPI()
+            : await initialProducts;
+        if (!Array.isArray(products)) {
+            throw new Error('The archive returned an unexpected response.');
+        }
         const featuredGrid = document.getElementById('featured-grid');
 
         // Only show the first 3 items for the "Featured" look
@@ -38,9 +47,9 @@ export async function renderHome(containerId, handleAddToCart) {
             featuredGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Vault currently empty.</p>';
         } else {
             featuredGrid.innerHTML = featuredItems.map(product => `
-                <div class="product-card reveal-up" style="background: var(--card-bg); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; cursor: pointer;">
+                <div class="product-card reveal-up" role="link" tabindex="0" data-activate-on-enter aria-label="View ${product.name}" onclick="window.handleViewProduct('${product.id}')" style="background: var(--card-bg); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; cursor: pointer;">
                     
-                    <div class="product-image-wrapper" style="flex: 1; position: relative; overflow: hidden; aspect-ratio: 3/4;" onclick="window.handleViewProduct('${product.id}')">
+                    <div class="product-image-wrapper" style="flex: 1; position: relative; overflow: hidden; aspect-ratio: 3/4;">
                         <img src="${product.imageUrl || './assets/products/placeholder.jpg'}" alt="${product.name}" class="product-image" style="width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); transition: all 0.6s ease;">
                         
                         <div class="product-overlay" style="position: absolute; inset: 0; background: rgba(0,0,0,0.4); opacity: 0; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center;">
@@ -48,7 +57,7 @@ export async function renderHome(containerId, handleAddToCart) {
                         </div>
                     </div>
                     
-                    <div class="product-info" style="padding: 1.5rem;" onclick="window.handleViewProduct('${product.id}')">
+                    <div class="product-info" style="padding: 1.5rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                             <h3 class="font-serif" style="font-size: 1.2rem; color: var(--text-primary); margin: 0;">${product.name}</h3>
                         </div>
